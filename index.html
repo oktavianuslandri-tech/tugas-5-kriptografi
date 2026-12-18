@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Affine Cipher // Cyber Terminal</title>
+    <style>
+        :root { --green:#63f5b1; --cyan:#57d7ff; --violet:#9f7aea; --panel:rgba(18,22,38,.86); --line:rgba(148,163,184,.16); --text:#e8edf7; }
+        * { box-sizing:border-box; }
+        body { font-family:"Cascadia Mono","Courier New",monospace; background:radial-gradient(circle at 15% 15%,rgba(87,215,255,.10),transparent 28%),radial-gradient(circle at 85% 80%,rgba(159,122,234,.12),transparent 30%),#080a12; color:var(--text); padding:32px 15px; min-height:100vh; }
+        body::before { content:""; position:fixed; inset:0; pointer-events:none; background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px); background-size:32px 32px; }
+        .container,.profile { position:relative; max-width:680px; margin-left:auto; margin-right:auto; background:var(--panel); border:1px solid var(--line); border-radius:16px; backdrop-filter:blur(18px); box-shadow:0 24px 70px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.055); overflow:hidden; }
+        .container { padding:26px 28px 28px; }
+        .container::before,.profile::before { content:""; position:absolute; top:0; left:0; right:0; height:34px; background:rgba(255,255,255,.025); border-bottom:1px solid var(--line); }
+        .container::after { content:""; position:absolute; width:8px; height:8px; top:12px; right:14px; border-radius:50%; background:var(--green); box-shadow:-14px 0 #ffbd2e,-28px 0 #ff6b7a; }
+        .profile { margin-bottom:18px; padding:52px 28px 22px; }
+        h2,h3 { position:relative; z-index:1; margin-top:0; color:var(--text); letter-spacing:.5px; }
+        h2 { font-size:20px; text-align:center; border-bottom:1px solid var(--line); padding:18px 0 14px; }
+        h2::before { content:"⌁ "; color:var(--cyan); }
+        h3 { margin-bottom:16px; padding-left:10px; border-left:3px solid var(--cyan); }
+        .form-group { margin-bottom:16px; }
+        label { display:block; margin-bottom:8px; color:#aebbd0; font-size:12px; font-weight:700; text-transform:uppercase; }
+        label::before { content:"// "; color:var(--violet); }
+        input,select { width:100%; padding:13px 14px; background:rgba(7,9,16,.78); border:1px solid var(--line); border-radius:8px; color:var(--green); font-family:inherit; font-size:15px; outline:none; }
+        input:focus,select:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(87,215,255,.09); }
+        .row { display:flex; gap:15px; }
+        .row .form-group { flex:1; }
+        button { width:100%; padding:14px; background:linear-gradient(135deg,var(--cyan),var(--violet)); color:#080a12; border:0; border-radius:8px; font-family:inherit; font-size:14px; font-weight:900; cursor:pointer; letter-spacing:1.5px; text-transform:uppercase; transition:.22s; }
+        button:hover { transform:translateY(-2px); filter:saturate(1.18); box-shadow:0 14px 34px rgba(159,122,234,.22); }
+        .result-box,.error-box { margin-top:22px; padding:17px; border-radius:10px; }
+        .result-box { background:linear-gradient(135deg,rgba(87,215,255,.07),rgba(159,122,234,.06)); border:1px solid var(--line); }
+        .error-box { background:rgba(255,107,122,.08); border:1px solid rgba(255,107,122,.25); color:#ff9ca6; }
+        .output-text { font-size:24px; font-weight:800; letter-spacing:2px; color:var(--green); margin:10px 0; overflow-wrap:anywhere; }
+        .steps { margin-top:16px; background:rgba(7,9,16,.70); padding:15px; border:1px solid var(--line); border-radius:10px; font-size:13px; }
+        .steps strong { color:var(--cyan); }
+        .steps ul { margin:10px 0 0; padding-left:20px; }
+        .steps li { margin-bottom:7px; line-height:1.45; }
+        .meta { color:#8f9bb0; }
+        .profile-grid { display:grid; grid-template-columns:150px 1fr; gap:9px 14px; }
+        .profile-label { color:#8f9bb0; font-size:12px; font-weight:800; text-transform:uppercase; }
+        .profile-value { color:var(--text); border-bottom:1px solid rgba(148,163,184,.08); padding-bottom:6px; }
+        [hidden] { display:none !important; }
+        @media (max-width:500px) {
+            body { padding:14px 10px; }
+            .container { padding:20px 16px; }
+            .profile { padding:52px 16px 18px; }
+            .row { flex-direction:column; gap:0; }
+            .profile-grid { grid-template-columns:1fr; gap:3px; }
+            .profile-value { margin-bottom:7px; }
+        }
+    </style>
+</head>
+<body>
+<div class="profile">
+    <h3>Biodata Mahasiswa</h3>
+    <div class="profile-grid">
+        <div class="profile-label">Nama</div><div class="profile-value">Oktavianus Landri Tukan</div>
+        <div class="profile-label">NIM</div><div class="profile-value">524012002</div>
+        <div class="profile-label">Tugas</div><div class="profile-value">5 - Affine Cipher</div>
+        <div class="profile-label">Mata Kuliah</div><div class="profile-value">Kriptografi</div>
+        <div class="profile-label">Prodi</div><div class="profile-value">Ilmu Komputer</div>
+    </div>
+</div>
+<div class="container">
+    <h2>Aplikasi Web Affine Cipher</h2>
+    <form id="cipherForm">
+        <div class="form-group">
+            <label for="teks">Masukkan Teks (Plaintext / Ciphertext):</label>
+            <input type="text" id="teks" required value="USYAS">
+        </div>
+        <div class="row">
+            <div class="form-group">
+                <label for="kunciA">Kunci A (Pengali):</label>
+                <input type="number" id="kunciA" required value="30">
+            </div>
+            <div class="form-group">
+                <label for="kunciB">Kunci B (Pergeseran):</label>
+                <input type="number" id="kunciB" required value="70">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="mode">Pilih Proses:</label>
+            <select id="mode">
+                <option value="enkripsi">Enkripsi (Plaintext &rarr; Ciphertext)</option>
+                <option value="dekripsi" selected>Dekripsi (Ciphertext &rarr; Plaintext)</option>
+            </select>
+        </div>
+        <button type="submit">Proses Sekarang</button>
+    </form>
+    <div id="errorBox" class="error-box" hidden></div>
+    <div id="resultBox" class="result-box" hidden>
+        <div id="resultTitle"></div>
+        <div id="outputText" class="output-text"></div>
+        <small id="metaInfo" class="meta"></small>
+    </div>
+    <div id="stepsBox" class="steps" hidden>
+        <strong>Langkah Perhitungan Per Huruf:</strong>
+        <ul id="stepsList"></ul>
+    </div>
+</div>
+<script>
+function mod(n,m){return ((n%m)+m)%m;}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b!==0){[a,b]=[b,a%b];}return a;}
+function modInverse(a,m){a=mod(a,m);for(let x=1;x<m;x++){if(mod(a*x,m)===1)return x;}return null;}
+function isLetter(char){return /^[A-Z]$/i.test(char);}
+function affineEncrypt(text,a,b){
+    text=text.toUpperCase();let result="",steps=[];
+    for(const char of text){
+        if(isLetter(char)){const p=char.charCodeAt(0)-65,c=mod(a*p+b,26),cipherChar=String.fromCharCode(c+65);result+=cipherChar;steps.push(`${char} (${p}) &rarr; (${a} &times; ${p} + ${b}) mod 26 = <b>${c} (${cipherChar})</b>`);}
+        else result+=char;
+    }
+    return{output:result,steps};
+}
+function affineDecrypt(text,a,b){
+    text=text.toUpperCase();const d=gcd(a,26),reducedMod=26/d,reducedA=mod(a,26)/d,inverse=modInverse(reducedA,reducedMod);
+    if(inverse===null)return{error:`Invers modular tidak ditemukan untuk kunci A = ${a} pada modulus ${reducedMod}.`};
+    let result="",steps=[];
+    for(const char of text){
+        if(isLetter(char)){const c=char.charCodeAt(0)-65,diff=mod(c-b,26);if(diff%d!==0)return{error:`Huruf '${char}' (${c}) tidak valid untuk kunci A = ${a} dan B = ${b}.`};const base=mod(inverse*(diff/d),reducedMod),candidates=[];for(let k=0;k<d;k++){const p=base+k*reducedMod;candidates.push(String.fromCharCode(mod(p,26)+65));}const candidateText=candidates.join(" / ");result+=d>1?`[${candidateText}]`:candidateText;steps.push(`${char} (${c}) &rarr; ${inverse} &times; ((${c} - ${b})/${d}) mod ${reducedMod} = ${base} &rarr; Kandidat: <b>${candidateText}</b>`);}
+        else result+=char;
+    }
+    return{output:result,steps,info:`FPB(${a}, 26) = ${d} | Modulus = ${reducedMod} | A/d = ${reducedA} | Invers (A/d)<sup>-1</sup> = ${inverse} | Kandidat per huruf = ${d}`};
+}
+document.getElementById("cipherForm").addEventListener("submit",function(event){
+    event.preventDefault();
+    const text=document.getElementById("teks").value,a=parseInt(document.getElementById("kunciA").value,10),b=parseInt(document.getElementById("kunciB").value,10),mode=document.getElementById("mode").value;
+    const errorBox=document.getElementById("errorBox"),resultBox=document.getElementById("resultBox"),stepsBox=document.getElementById("stepsBox");
+    errorBox.hidden=true;resultBox.hidden=true;stepsBox.hidden=true;
+    let result=a===0?{error:"Kunci A tidak boleh bernilai 0."}:mode==="enkripsi"?affineEncrypt(text,a,b):affineDecrypt(text,a,b);
+    if(result.error){errorBox.innerHTML=`<strong>Error:</strong> ${result.error}`;errorBox.hidden=false;return;}
+    document.getElementById("resultTitle").textContent=`Hasil ${mode==="enkripsi"?"Enkripsi":"Dekripsi"}:`;
+    document.getElementById("outputText").textContent=result.output;
+    document.getElementById("metaInfo").innerHTML=result.info||"";
+    resultBox.hidden=false;
+    const list=document.getElementById("stepsList");list.innerHTML="";
+    result.steps.forEach(step=>{const li=document.createElement("li");li.innerHTML=step;list.appendChild(li);});
+    stepsBox.hidden=result.steps.length===0;
+});
+</script>
+</body>
+</html>
